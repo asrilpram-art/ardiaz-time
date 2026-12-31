@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <!-- Green outer arc (left/bottom) -->
+  <path d="M 162 34 A 92 92 0 1 0 186 168" fill="none" stroke="#84CC16" stroke-width="11" stroke-linecap="round"/>
+  <!-- Red curved swoosh -->
+  <path d="M 42 46 C 95 72, 145 145, 198 128 C 214 123, 218 92, 204 68 C 192 48, 174 36, 154 26 C 176 46, 192 74, 186 96 C 179 118, 125 96, 42 46 Z" fill="#EF232A"/>
+  <!-- Cyan / Blue curved swoosh -->
+  <path d="M 122 14 C 134 52, 118 104, 86 142 C 62 170, 56 190, 74 196 C 96 203, 144 176, 214 148 L 216 138 L 208 138 L 208 144 C 158 164, 116 176, 102 168 C 90 161, 108 128, 124 88 C 136 58, 134 32, 122 14 Z" fill="#00A8E8"/>
+  <!-- Orange accent dot -->
+  <circle cx="176" cy="176" r="14" fill="#F97316"/>
+  <!-- ARDIAZ wordmark -->
+  <text x="114" y="228" font-family="'Arial Black', Impact, system-ui, sans-serif" font-size="31" font-weight="900" fill="#111827" text-anchor="middle" letter-spacing="1.5">ARDIAZ</text>
+  <!-- Registered R -->
+  <circle cx="206" cy="206" r="9" fill="none" stroke="#111827" stroke-width="1.8"/>
+  <text x="206" y="210" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#111827" text-anchor="middle">R</text>
+</svg>

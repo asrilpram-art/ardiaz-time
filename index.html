@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARDIAZ Time — Train Smart. Track Progress. Achieve More.</title>
+  <meta name="description" content="ARDIAZ Time adalah aplikasi PWA pencatatan dan pemantauan latihan untuk ARKICK, ARSPEED, ARPUNCH, dan ARSHOOT secara offline." />
+  <meta name="theme-color" content="#101C35" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon-192.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <img src="./assets/ardiaz-logo.svg" alt="Logo ARDIAZ" class="brand-logo" />
+      <div>
+        <div class="brand-title">ARDIAZ Time</div>
+        <div class="brand-tagline">Train Smart. Track Progress. Achieve More.</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="installBtn" class="icon-btn install-highlight" type="button" title="Install Aplikasi">📲 <span>Install</span></button>
+      <button id="reminderBtn" class="icon-btn" type="button" title="Pengaturan Pengingat">🔔</button>
+      <button id="themeBtn" class="icon-btn" type="button" title="Ganti Tema">🌙</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME DASHBOARD -->
+    <section id="view-home" class="view active" aria-label="Home Dashboard">
+      <div class="quote-banner">
+        <div class="quote-label">Motivasi Harian</div>
+        <div id="dailyQuote" class="quote-text">Konsistensi kecil setiap hari menghasilkan peningkatan besar di lapangan.</div>
+        <div id="motivationStatus" class="quote-status">Mulai sesi latihan pertamamu hari ini!</div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Repetisi Hari Ini</div>
+          <div id="kpiTodayReps" class="kpi-value">0</div>
+          <div class="kpi-sub">Total semua alat</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Sesi Hari Ini</div>
+          <div id="kpiTodaySessions" class="kpi-value">0</div>
+          <div class="kpi-sub">Tercatat terpisah</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pencapaian Target</div>
+          <div id="kpiTargetPct" class="kpi-value">0%</div>
+          <div class="kpi-sub">Rata-rata target</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Streak Latihan</div>
+          <div id="kpiStreak" class="kpi-value">0 hari</div>
+          <div class="kpi-sub">Beruntun aktif</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Minggu Ini</div>
+          <div id="kpiWeekReps" class="kpi-value">0</div>
+          <div class="kpi-sub">Senin–Minggu</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Bulan Ini</div>
+          <div id="kpiMonthReps" class="kpi-value">0</div>
+          <div class="kpi-sub">Akumulasi bulanan</div>
+        </div>
+      </div>
+
+      <!-- Progress Setiap Alat -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Progress Setiap Alat</h2>
+            <div class="card-subtitle">ARKICK, ARPUNCH, ARSHOOT (harian) &amp; ARSPEED (mingguan)</div>
+          </div>
+          <button id="goHistoryBtn" class="btn btn-ghost btn-sm" type="button">Lihat Riwayat ↓</button>
+        </div>
+        <div id="toolProgressList" class="grid-2"></div>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Aktivitas 7 Hari Terakhir</h2>
+          </div>
+          <div class="chart-box"><canvas id="chart7Days"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Perbandingan 4 Alat (Bulan Ini)</h2>
+          </div>
+          <div class="chart-box"><canvas id="chartTools"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Tren Mingguan &amp; Bulanan</h2>
+          <div class="btn-row">
+            <button id="trendWeeklyBtn" class="btn btn-primary btn-sm" type="button">Mingguan</button>
+            <button id="trendMonthlyBtn" class="btn btn-ghost btn-sm" type="button">Bulanan</button>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chartTrend"></canvas></div>
+      </div>
+
+      <!-- Training Calendar -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Kalender Latihan Bulanan</h2>
+            <div class="card-subtitle">Klik tanggal untuk melihat detail aktivitas</div>
+          </div>
+          <div class="calendar-controls">
+            <button id="calPrevBtn" class="btn btn-ghost btn-sm" type="button">‹</button>
+            <span id="calMonthLabel" style="font-size:13px;font-weight:800;min-width:120px;text-align:center;"></span>
+            <button id="calNextBtn" class="btn btn-ghost btn-sm" type="button">›</button>
+          </div>
+        </div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+        <div class="cal-legend">
+          <span><i class="legend-dot" style="background:#CBD5E1;"></i>Belum berlatih</span>
+          <span><i class="legend-dot" style="background:#3168F5;"></i>Sudah berlatih (target belum tercapai)</span>
+          <span><i class="legend-dot" style="background:#19A875;"></i>Target tercapai</span>
+        </div>
+      </div>
+
+      <!-- Achievement System -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Pencapaian &amp; Badge</h2>
+          <span id="badgeCountLabel" class="badge badge-green">0 / 7 Terbuka</span>
+        </div>
+        <div id="achievementGrid" class="badge-grid"></div>
+      </div>
+
+      <!-- Performance Analytics -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Analitik Performa</h2>
+        </div>
+        <div id="analyticsGrid" class="analytics-grid"></div>
+      </div>
+
+      <!-- Riwayat Latihan & Backup -->
+      <div id="historySection" class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Riwayat Latihan</h2>
+            <div class="card-subtitle">Data tersimpan lokal di IndexedDB perangkat ini</div>
+          </div>
+          <div class="btn-row">
+            <button id="exportCsvBtn" class="btn btn-ghost btn-sm" type="button">Ekspor CSV</button>
+            <button id="exportJsonBtn" class="btn btn-primary btn-sm" type="button">Ekspor JSON</button>
+            <button id="importJsonBtn" class="btn btn-orange btn-sm" type="button">Impor JSON</button>
+            <input id="importJsonInput" type="file" accept=".json,application/json" hidden />
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <select id="filterTool" class="select">
+            <option value="">Semua Alat</option>
+            <option value="ARKICK">ARKICK</option>
+            <option value="ARSPEED">ARSPEED</option>
+            <option value="ARPUNCH">ARPUNCH</option>
+            <option value="ARSHOOT">ARSHOOT</option>
+          </select>
+          <select id="filterExercise" class="select">
+            <option value="">Semua Gerakan</option>
+          </select>
+          <input id="filterDate" type="date" class="input" />
+          <button id="clearFiltersBtn" class="btn btn-ghost" type="button">Reset Filter</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Alat</th>
+                <th>Gerakan</th>
+                <th>Repetisi</th>
+                <th>Waktu (dtk)</th>
+                <th>Catatan</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOOL VIEWS -->
+    <section id="view-ARKICK" class="view" aria-label="ARKICK"></section>
+    <section id="view-ARSPEED" class="view" aria-label="ARSPEED"></section>
+    <section id="view-ARPUNCH" class="view" aria-label="ARPUNCH"></section>
+    <section id="view-ARSHOOT" class="view" aria-label="ARSHOOT"></section>
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Navigasi Utama">
+    <button class="nav-item active" data-view="home" type="button">
+      <span class="nav-icon">🏠</span><span>Home</span>
+    </button>
+    <button class="nav-item" data-view="ARKICK" type="button">
+      <span class="nav-icon">⚽</span><span>ARKICK</span>
+    </button>
+    <button class="nav-item" data-view="ARSPEED" type="button">
+      <span class="nav-icon">⚡</span><span>ARSPEED</span>
+    </button>
+    <button class="nav-item" data-view="ARPUNCH" type="button">
+      <span class="nav-icon">🥊</span><span>ARPUNCH</span>
+    </button>
+    <button class="nav-item" data-view="ARSHOOT" type="button">
+      <span class="nav-icon">🎯</span><span>ARSHOOT</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Edit Session -->
+  <div id="editModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Edit Sesi Latihan</h3>
+        <button class="btn btn-ghost btn-sm" data-close="editModal" type="button">✕</button>
+      </div>
+      <form id="editForm">
+        <input type="hidden" id="editId" />
+        <div class="form-group">
+          <label class="form-label" for="editDate">Tanggal</label>
+          <input id="editDate" type="date" class="input" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editReps">Jumlah Repetisi</label>
+          <input id="editReps" type="number" min="1" step="1" class="input" required />
+        </div>
+        <div id="editSprintGroup" class="form-group" style="display:none;">
+          <label class="form-label" for="editSprintTime">Waktu Sprint (detik)</label>
+          <input id="editSprintTime" type="number" min="0" step="0.01" class="input" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editNote">Catatan Sesi (contoh: Pagi / Sore)</label>
+          <input id="editNote" type="text" class="input" placeholder="Opsional" />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" type="submit">Simpan Perubahan</button>
+          <button class="btn btn-ghost" data-close="editModal" type="button">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Calendar Day Detail -->
+  <div id="dayModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="dayModalTitle" class="modal-title">Detail Latihan</h3>
+        <button class="btn btn-ghost btn-sm" data-close="dayModal" type="button">✕</button>
+      </div>
+      <div id="dayModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Reminder Settings -->
+  <div id="reminderModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Pengingat Latihan</h3>
+        <button class="btn btn-ghost btn-sm" data-close="reminderModal" type="button">✕</button>
+      </div>
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;">
+          <input id="reminderEnabled" type="checkbox" style="width:18px;height:18px;" />
+          Aktifkan Pengingat Harian
+        </label>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="reminderTime">Waktu Pengingat</label>
+        <input id="reminderTime" type="time" class="input" value="16:00" />
+      </div>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">
+        Notifikasi browser akan muncul saat aplikasi terbuka di waktu yang dipilih (jika izin notifikasi diberikan).
+      </p>
+      <div class="btn-row">
+        <button id="saveReminderBtn" class="btn btn-primary" type="button">Simpan Pengaturan</button>
+        <button id="testNotifBtn" class="btn btn-ghost" type="button">Tes Notifikasi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Install Guide -->
+  <div id="installModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Install ARDIAZ Time</h3>
+        <button class="btn btn-ghost btn-sm" data-close="installModal" type="button">✕</button>
+      </div>
+      <p style="font-size:13px;line-height:1.5;margin-bottom:12px;">
+        Pasang <strong>ARDIAZ Time</strong> ke layar utama HP atau PC agar dapat dibuka seperti aplikasi native dan berjalan offline.
+      </p>
+      <ul style="font-size:13px;line-height:1.65;padding-left:18px;margin-bottom:14px;color:var(--text-muted);">
+        <li><strong>Android (Chrome):</strong> Menu ⋮ → <em>Install app</em> / <em>Tambahkan ke layar utama</em>.</li>
+        <li><strong>iPhone / iPad (Safari):</strong> Ketuk ikon <em>Share</em> → <em>Add to Home Screen</em>.</li>
+        <li><strong>Windows / PC (Chrome/Edge):</strong> Klik ikon install di bilah alamat (kanan atas).</li>
+      </ul>
+      <div class="btn-row">
+        <button id="triggerPromptBtn" class="btn btn-primary" type="button" style="display:none;">Install Sekarang</button>
+        <button class="btn btn-ghost" data-close="installModal" type="button">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
